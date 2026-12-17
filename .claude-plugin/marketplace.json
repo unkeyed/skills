@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "unkeyed-skills",
+  "description": "Unkey skills for coding agents. Unkey is a compute platform for web apps, APIs, servers, and more, plus API management.",
+  "owner": {
+    "name": "Unkey",
+    "email": "support@unkey.com",
+    "url": "https://unkey.com"
+  },
+  "plugins": [
+    {
+      "name": "unkey",
+      "source": "./",
+      "description": "Skills for Unkey Compute and API Management: what Unkey is, API keys and rate limits, and deploys.",
+      "author": {
+        "name": "Unkey",
+        "email": "support@unkey.com",
+        "url": "https://unkey.com"
+      },
+      "homepage": "https://www.unkey.com/agents",
+      "repository": "https://github.com/unkeyed/skills",
+      "license": "MIT",
+      "keywords": ["unkey", "compute", "api-management"]
+    }
+  ]
+}
