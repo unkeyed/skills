@@ -13,6 +13,12 @@ The canonical agent guide is [https://unkey.com/agents](https://unkey.com/agents
 Read [https://www.unkey.com/agents.md](https://www.unkey.com/agents.md) before
 connecting an agent. This skill only explains the products and hands off.
 
+If Unkey MCP tools are connected, use them for workspace reads and
+changes. Otherwise use the Unkey CLI. MCP setup is at
+[https://www.unkey.com/agents](https://www.unkey.com/agents). A read that answers a
+product question can use those tools. Deploys and API changes still
+belong to the other skills.
+
 Hand off to `unkey-api-management` for API keys, rate limiting, identities,
 and permissions. Hand off to `unkey-compute` for hosting a web app, API,
 static site, or backend service.

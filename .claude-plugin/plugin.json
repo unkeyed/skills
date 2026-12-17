@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "unkey",
+  "description": "Skills for Unkey Compute and API Management: what Unkey is, API keys and rate limits, and deploys.",
+  "author": {
+    "name": "Unkey",
+    "email": "support@unkey.com",
+    "url": "https://unkey.com"
+  },
+  "homepage": "https://www.unkey.com/agents",
+  "repository": "https://github.com/unkeyed/skills",
+  "license": "MIT",
+  "keywords": ["unkey", "compute", "api-management"],
+  "skills": [
+    "./unkey-overview",
+    "./unkey-api-management",
+    "./unkey-compute"
+  ]
+}

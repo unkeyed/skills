@@ -27,42 +27,101 @@ before these skills when you are connecting an agent.
 
 ## Installing
 
-### Claude Code
-
-Clone into a skills directory:
+From the project where you want the skills:
 
 ```bash
-# User-level, available in every project
-git clone https://github.com/unkeyed/skills ~/.claude/skills/unkeyed
-
-# Or project-level, committed with the codebase
-git clone https://github.com/unkeyed/skills .claude/skills/unkeyed
+npx skills add unkeyed/skills
 ```
 
-Claude Code loads `SKILL.md` files in subdirectories. Restart the session
-(or run `/reload`) and the skills show up in the skill list.
+That is the [skills installer](https://github.com/vercel-labs/skills). It
+finds the three skills in this repo and installs each one as its own
+folder. A project install writes them to `.agents/skills/<skill-name>/`.
+Claude Code reads `.claude/skills/`, so the installer symlinks
+`.claude/skills/<skill-name>` to that folder. Cursor and Codex read
+`.agents/skills` directly. Add `-g` for every project on the machine
+(`~/.agents/skills`, with the Claude Code link under
+`~/.claude/skills/<skill-name>`). Add `-y` to skip the prompts. If you
+limit the install to Claude Code alone (`-a claude-code`), the files are
+copied into `.claude/skills/<skill-name>/` instead.
+
+### Claude Code
+
+Claude Code loads one folder per skill. The file it reads is
+`~/.claude/skills/<skill-name>/SKILL.md` for every project on the machine,
+or `.claude/skills/<skill-name>/SKILL.md` for one repository. See
+[Claude Code skills](https://code.claude.com/docs/en/skills).
+
+Do not clone this repo into `~/.claude/skills/unkeyed` or
+`.claude/skills/unkeyed`. That puts each `SKILL.md` one folder too deep,
+and Claude Code will not see the skill.
+
+The `npx skills add` command above creates the right folders. To copy
+them by hand:
+
+```bash
+git clone https://github.com/unkeyed/skills.git
+mkdir -p ~/.claude/skills
+cp -R skills/unkey-overview skills/unkey-api-management skills/unkey-compute ~/.claude/skills/
+```
+
+For one repository, copy those three folders into `.claude/skills/`
+instead. If a skill does not show up in the session you already have
+open, run `/reload-skills`.
+
+You can also install them as a Claude Code plugin. This repo is a
+marketplace. In a Claude Code session:
+
+```text
+/plugin marketplace add unkeyed/skills
+/plugin install unkey@unkeyed-skills
+```
+
+`unkeyed/skills` is the GitHub repository. `unkeyed-skills` is the
+marketplace name in `.claude-plugin/marketplace.json`, and `unkey` is the
+plugin name. The same commands work in a shell as
+`claude plugin marketplace add unkeyed/skills` and
+`claude plugin install unkey@unkeyed-skills`. After install, the skills
+are `/unkey:unkey-overview`, `/unkey:unkey-api-management`, and
+`/unkey:unkey-compute`. If a session was already open, run
+`/reload-plugins`.
 
 ### Cursor
 
-Cursor reads project rules from `.cursor/rules/*.mdc`. Copy each skill:
+Cursor loads skills from `.cursor/skills/` or `.agents/skills/` in the
+project, and from `~/.cursor/skills/` or `~/.agents/skills/` for every
+project on the machine. Each skill is a folder that contains `SKILL.md`.
+See [Cursor skills](https://cursor.com/docs/skills).
+
+`npx skills add unkeyed/skills` already fills `.agents/skills/`, which
+Cursor reads. To copy by hand, put `unkey-overview/`,
+`unkey-api-management/`, and `unkey-compute/` in one of those four
+directories. Cursor does not load these files from `.cursor/rules/*.mdc`.
+
+### Codex
+
+Codex reads `.agents/skills` from the directory where you start it, and
+from each parent directory up to the repository root. It also reads
+`~/.agents/skills` for skills you want in every repository. See
+[Build skills](https://learn.chatgpt.com/docs/build-skills.md).
+
+`npx skills add unkeyed/skills` installs into `.agents/skills`. To copy
+by hand, put each skill folder in `.agents/skills/<skill-name>/` or
+`~/.agents/skills/<skill-name>/`.
+
+### Gemini CLI
+
+Install one skill folder at a time. `--path` is that folder in this
+repo. `--consent` skips the security confirmation. The default scope is
+your user (`~/.gemini/skills/` or `~/.agents/skills/`). Add
+`--scope workspace` to install into the current project (`.gemini/skills/`
+or `.agents/skills/`). See
+[Gemini CLI skills](https://geminicli.com/docs/cli/skills.md).
 
 ```bash
-mkdir -p .cursor/rules
-cp unkey-overview/SKILL.md .cursor/rules/unkey-overview.mdc
-cp unkey-api-management/SKILL.md .cursor/rules/unkey-api-management.mdc
-cp unkey-compute/SKILL.md .cursor/rules/unkey-compute.mdc
+gemini skills install https://github.com/unkeyed/skills.git --path unkey-overview --consent
+gemini skills install https://github.com/unkeyed/skills.git --path unkey-api-management --consent
+gemini skills install https://github.com/unkeyed/skills.git --path unkey-compute --consent
 ```
-
-### Codex, Aider, Continue, or any other agent
-
-Point the agent at the skill file in this repo, or paste it into the
-agent's instructions (`AGENTS.md` or the equivalent). The YAML frontmatter
-is informational. Agents that do not recognize it can ignore it.
-
-### Generic LLM
-
-Each `SKILL.md` is a self-contained prompt. Pass it to the model with the
-user's request.
 
 ## How the skills compose
 

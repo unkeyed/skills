@@ -11,7 +11,9 @@ identities, and permissions. It does not host the service. Hosting is
 `unkey-compute`.
 
 If the user is still deciding whether to use Unkey, use `unkey-overview`.
-Agent setup (MCP, browser sign-in, permissions) is
+
+If Unkey MCP tools are connected, use them for workspace reads and
+changes. Otherwise use the Unkey CLI. MCP setup is at
 [https://unkey.com/agents](https://unkey.com/agents). Read
 [https://www.unkey.com/agents.md](https://www.unkey.com/agents.md) when
 connecting an agent. This file is the integration workflow.
@@ -116,8 +118,9 @@ added later.
 
 ## Step 2: Workspace and root key
 
-1. Sign in. For a terminal, `unkey login` (see `unkey-compute` for the
-   install). For an MCP client, follow
+1. Sign in. If Unkey MCP tools are already connected, use those for the
+   workspace reads and changes below. Otherwise use the CLI: `unkey login`
+   (see `unkey-compute` for the install). Setup for the MCP server is at
    [https://unkey.com/agents](https://unkey.com/agents). Do not ask the
    user to paste a key into the chat.
 2. API Management has a Free plan. Compute is a separate paid product and

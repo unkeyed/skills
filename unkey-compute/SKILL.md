@@ -13,12 +13,17 @@ This skill acts. If the user is still deciding whether to use Unkey, use
 `unkey-overview`. If they only want API keys or rate limits, use
 `unkey-api-management`.
 
-Read [https://unkey.com/agents](https://unkey.com/agents) and
-[https://www.unkey.com/agents.md](https://www.unkey.com/agents.md) for how to
-connect an agent. This file is the deploy workflow. The CLI notes below
-were checked against `unkey` 2.1.1 (`unkey --help` and each command's
-`--help`). The CLI is early and flags can change. If a command's `--help`
-disagrees with this file, trust `--help`, then the docs.
+If Unkey MCP tools are connected, use them for workspace reads and
+changes (projects, apps, deployments, and rollbacks). Otherwise use the
+Unkey CLI. The CLI steps below are that fallback. MCP setup is at
+[https://unkey.com/agents](https://unkey.com/agents). Read
+[https://www.unkey.com/agents.md](https://www.unkey.com/agents.md) when
+connecting an agent.
+
+The CLI notes below were checked against `unkey` 2.1.1 (`unkey --help`
+and each command's `--help`). The CLI is early and flags can change. If
+a command's `--help` disagrees with this file, trust `--help`, then the
+docs.
 
 ## What Compute does
 
