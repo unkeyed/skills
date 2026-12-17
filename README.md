@@ -1,100 +1,94 @@
 # Unkey Skills for AI Coding Agents
 
-A small set of agent-agnostic skills that help AI coding assistants
-(Claude Code, Cursor, Codex, Continue, Aider, etc.) understand and work with
-[Unkey](https://unkey.com) — both **API Management** (key issuance, rate
-limiting, identities) and **Unkey Deploy** (container hosting for your
-backend).
+Agent-agnostic skills that help AI coding assistants (Claude Code, Cursor,
+Codex, and others) work with [Unkey](https://unkey.com). Unkey is a compute
+platform for web apps, APIs, servers, and more, plus API management.
 
-Each skill is a single Markdown file with optional YAML frontmatter. Any
-agent that can read instructions from a file (or fetch from a URL) can use
-them.
+- **Compute** builds, deploys, and runs web apps, static sites, APIs, and
+  backend services. A GitHub repository is the usual source. A prebuilt
+  container image is the other. Compute is paid.
+- **API Management** issues and verifies API keys, rate limits, identities,
+  and permissions for a backend wherever it runs.
+
+Each skill is one Markdown file with YAML frontmatter. Any agent that can
+read instructions from a file can use them.
+
+The canonical agent guide is [https://unkey.com/agents](https://unkey.com/agents).
+Read that, and [https://www.unkey.com/agents.md](https://www.unkey.com/agents.md),
+before these skills when you are connecting an agent.
 
 ## Skills in this repo
 
 | Skill | What it does |
 |---|---|
-| [`unkey-overview/SKILL.md`](./unkey-overview/SKILL.md) | Explains what Unkey is, the difference between API Management and Deploy, current pricing, and where the canonical docs live. Use when a user asks about Unkey itself. |
-| [`unkey-api-management/SKILL.md`](./unkey-api-management/SKILL.md) | Guides an agent through integrating Unkey API Management — issuing/verifying API keys, standalone rate limiting, identities, RBAC (roles & permissions), analytics, and audit logs. Use when a user wants to add auth, rate limits, or per-customer quotas in front of an API they already run. |
-| [`unkey-deploy/SKILL.md`](./unkey-deploy/SKILL.md) | Guides an agent through deploying a user's app to Unkey Deploy — detects existing build config (Dockerfile, Railpack, buildpack), converts or generates a Dockerfile when needed, handles CLI install and auth, and runs the deploy. |
+| [`unkey-overview/SKILL.md`](./unkey-overview/SKILL.md) | What Unkey is, how Compute and API Management differ, where pricing lives, and which skill to use next. |
+| [`unkey-api-management/SKILL.md`](./unkey-api-management/SKILL.md) | Integrate API Management: keys, standalone rate limiting, identities, permissions, analytics, and audit logs. |
+| [`unkey-compute/SKILL.md`](./unkey-compute/SKILL.md) | Deploy to Compute. GitHub is the default and does not require a Dockerfile. `unkey deploy` is for a prebuilt image. |
 
 ## Installing
 
 ### Claude Code
 
-Clone into your skills directory (user-level or project-level):
+Clone into a skills directory:
 
 ```bash
-# User-level — available in every project
+# User-level, available in every project
 git clone https://github.com/unkeyed/skills ~/.claude/skills/unkeyed
 
-# Or project-level — committed alongside your codebase
+# Or project-level, committed with the codebase
 git clone https://github.com/unkeyed/skills .claude/skills/unkeyed
 ```
 
-Claude Code will pick up `SKILL.md` files inside any subdirectory. Restart
-the session (or `/reload`) and the skills appear in the skill list.
+Claude Code loads `SKILL.md` files in subdirectories. Restart the session
+(or run `/reload`) and the skills show up in the skill list.
 
 ### Cursor
 
-Cursor reads project rules from `.cursor/rules/*.mdc`. Copy the body of each
-SKILL.md (or the whole file, renamed) into that directory:
+Cursor reads project rules from `.cursor/rules/*.mdc`. Copy each skill:
 
 ```bash
 mkdir -p .cursor/rules
 cp unkey-overview/SKILL.md .cursor/rules/unkey-overview.mdc
-cp unkey-deploy/SKILL.md .cursor/rules/unkey-deploy.mdc
+cp unkey-api-management/SKILL.md .cursor/rules/unkey-api-management.mdc
+cp unkey-compute/SKILL.md .cursor/rules/unkey-compute.mdc
 ```
 
-### Codex / Aider / Continue / any agent
+### Codex, Aider, Continue, or any other agent
 
-Most agents accept a system prompt, custom instructions file, or `@file`
-reference. Either:
+Point the agent at the skill file in this repo, or paste it into the
+agent's instructions (`AGENTS.md` or the equivalent). The YAML frontmatter
+is informational. Agents that do not recognize it can ignore it.
 
-- **Point your agent at the raw GitHub URL** of the skill you want, e.g.
-  `https://raw.githubusercontent.com/unkeyed/skills/main/unkey-deploy/SKILL.md`
-- **Or paste the contents** into your agent's custom instructions or rules
-  file (e.g. `AGENTS.md`, `.aider.conf.yml`'s `read:`, `CONTINUE.md`).
+### Generic LLM
 
-For Codex CLI specifically, drop the file into your project's `AGENTS.md` or
-reference it from there.
-
-### Generic LLM / DIY
-
-Each `SKILL.md` is a self-contained prompt. Feed it to any model alongside
-the user's request and the model will follow it. The YAML frontmatter is
-informational — agents that don't recognize it will safely ignore it.
+Each `SKILL.md` is a self-contained prompt. Pass it to the model with the
+user's request.
 
 ## How the skills compose
 
-The three skills are designed to hand off to each other:
+- `unkey-overview` explains the products and stops there. It does not write
+  code or run commands. It routes to the other two skills.
+- `unkey-api-management` integrates keys, rate limits, identities, or
+  permissions, including gateway checks on Compute.
+- `unkey-compute` deploys an app. It starts from GitHub and the automatic
+  build. It adds a Dockerfile only when detection is not enough, and it
+  uses `unkey deploy` only for an image that already exists.
 
-- `unkey-overview` is informational. If a user asks "what is Unkey?", "how
-  much does it cost?", or "should I use Unkey for X?", this is the right
-  skill. It explicitly does **not** write code or run commands. It routes
-  to the other two skills once the user has picked a product.
-- `unkey-api-management` is action-oriented. It assumes the user has
-  decided to add API keys, rate limiting, identities, or RBAC in front of
-  an API they already run. It walks them from "no SDK installed" to
-  "verifying real requests against Unkey."
-- `unkey-deploy` is action-oriented. It assumes the user has decided to
-  host their service on Unkey. It walks them from "no Dockerfile" to
-  "running container" with the minimum number of questions.
+Load all three if you want. They refer to each other by skill name.
 
-If you're authoring an agent integration, you can load all three — they
-reference each other by file path so the agent knows when to switch.
+## Contributing
 
-## Contributing / reporting issues
+These skills drift as pricing, the CLI, and the docs change. If something
+is stale, open an issue or a pull request.
 
-These skills will drift as Unkey's pricing, CLI, and Dockerfile guidance
-evolve. If you spot something stale, open an issue or PR.
+Sources the skills point at:
 
-Canonical sources the skills point at (in case they move):
-
-- `https://unkey.com/llms.txt` — agent-oriented docs index
-- `https://unkey.com/pricing.md` — current pricing
-- `https://www.unkey.com/docs/builds/dockerfile-prompt.md` — Dockerfile generation guide
-- `https://www.unkey.com/docs` — human docs
+- [https://unkey.com/agents](https://unkey.com/agents)
+- [https://unkey.com/llms.txt](https://unkey.com/llms.txt)
+- [https://unkey.com/pricing](https://unkey.com/pricing)
+- [https://www.unkey.com/docs](https://www.unkey.com/docs)
+- [https://www.unkey.com/docs/platform/cli/overview](https://www.unkey.com/docs/platform/cli/overview)
+- [https://www.unkey.com/docs/compute/build/overview](https://www.unkey.com/docs/compute/build/overview)
 
 ## License
 

@@ -1,131 +1,139 @@
 ---
 name: unkey-overview
-description: Explain what Unkey is, its two products (API Management and Unkey Deploy), pricing, and route the user to authoritative docs. Use when a user asks what Unkey is, what it does, how it's priced, which product fits their use case, or how to get started.
+description: Explain what Unkey is. Unkey is a compute platform for web apps, APIs, servers, and more, plus API Management. Cover pricing and route the user to the right skill and to https://unkey.com/agents. Use when a user asks what Unkey is, what it does, how it is priced, which product fits, or how to get started.
 ---
 
-# Unkey — Platform Overview
+# Unkey: platform overview
 
 Use this skill when a user asks about Unkey itself: what it is, what it does,
-which product fits their need, what it costs, or how to get started. Give
-an accurate, concise answer and route them to the right next step —
-either the `unkey-api-management` skill (for API keys, rate limiting,
-identities, RBAC) or the `unkey-deploy` skill (for hosting their app).
+which product fits their need, what it costs, or how to get started. Give a
+short accurate answer, then route them.
+
+The canonical agent guide is [https://unkey.com/agents](https://unkey.com/agents).
+Read [https://www.unkey.com/agents.md](https://www.unkey.com/agents.md) before
+connecting an agent. This skill only explains the products and hands off.
+
+Hand off to `unkey-api-management` for API keys, rate limiting, identities,
+and permissions. Hand off to `unkey-compute` for hosting a web app, API,
+static site, or backend service.
 
 ## What Unkey is
 
-Unkey is the developer platform for modern APIs. It has **two independently
-priced products** that share an account and CLI but solve different problems:
+Unkey is the developer platform for everything you ship. It is a compute
+platform for web apps, APIs, servers, and more, and it also provides API
+management.
 
-1. **API Management** — Issue, verify, and rate-limit API keys for an API
-   the user already runs somewhere. Tiered pricing by valid request volume.
-   Includes identities, permissions, audit logs, and analytics.
+Two products share an account. A user can adopt either one on its own:
 
-2. **Unkey Deploy** — Container hosting for the user's backend service.
-   They ship a Docker image (or a Dockerfile Unkey builds); Unkey runs it
-   across regions with scale-to-zero billing. Pricing is usage-based with
-   monthly credits.
+1. **Compute** builds, deploys, and runs apps. Connect a GitHub repository
+   and each push becomes a deployment, or ship a container image you already
+   built. Web apps, APIs, and backend services run as long-lived servers
+   behind a gateway. Static sites and single-page apps build from the repo
+   too. Compute is a paid product. There is no Compute free plan.
+2. **API Management** issues, verifies, and rate-limits API keys for a
+   backend wherever it runs. It includes identities, permissions, audit logs,
+   and analytics. The pricing page lists a Free plan and paid Pro tiers.
 
-These are separate products. A user can adopt one without the other. If they
-want both — for example, host their API on Deploy *and* gate it with Unkey
-API keys — that's fine, but treat the decisions independently.
+If they want both, for example host an API on Compute and gate it with
+Unkey API keys, set the two products up independently. When the service
+runs on Compute, the gateway can verify keys before the request reaches
+the app. The app reads the `X-Unkey-Principal` header. Hand off to
+`unkey-api-management` (gateway-fronted) for that wiring, and to
+`unkey-compute` for the deploy.
 
-## Disambiguating: which product does the user want?
+## Which product does the user want?
 
-Work out what they actually need before recommending:
+- "I want API keys in front of my API" -> **API Management** ->
+  `unkey-api-management`
+- "I want to host my app, site, API, or server" -> **Compute** ->
+  `unkey-compute`
+- "I want rate limiting" (with or without keys) -> **API Management** ->
+  `unkey-api-management`. Standalone rate limiting does not require keys.
+- "I want identities, per-customer quotas, or permissions" ->
+  **API Management** -> `unkey-api-management`
+- "I want both" -> Compute first if they do not have a host yet, then API
+  Management. Prefer the gateway on Compute so verification stays out of
+  app code.
+- They are vague ("I want to use Unkey") -> ask which problem they are
+  solving before recommending a product.
 
-- "I want to put API keys in front of my API" → **API Management** →
-  switch to the `unkey-api-management` skill
-- "I want to host my app / backend / service" → **Unkey Deploy** →
-  switch to the `unkey-deploy` skill
-- "I want rate limiting" (with or without keys) → **API Management** →
-  `unkey-api-management` skill — standalone ratelimit is supported, no
-  keys required
-- "I want identities / per-customer quotas / RBAC" → **API Management** →
-  `unkey-api-management` skill
-- "I want both" → set them up independently. Deploy first if they don't
-  have a host yet, then API Management in front of it. **Tell them
-  about Sentinel**: when a service runs on Unkey Deploy, Unkey can
-  verify API keys (and apply rate limits, firewall rules, OpenAPI
-  validation) *at the edge*, before the request reaches their app. The
-  app gets a Principal header describing the verified caller — no
-  `verifyKey` call in their code. They only manage keys (create,
-  revoke, update) via the dashboard or `keys.*` API. Hand off to the
-  `unkey-api-management` skill (Shape D — Sentinel-fronted) for the
-  wiring details.
-- They're vague ("I want to use Unkey") → ask which problem they're trying
-  to solve before recommending.
+If they are already mid-task, hand off to the action skill. Do not
+re-explain the platform.
 
-If the user is already mid-task on an integration, hand off to the
-relevant action skill instead of re-explaining the platform.
+## Pricing, short version
 
-## Pricing — the short version
+Fetch current numbers before quoting them. Sources:
 
-**Source of truth: `https://unkey.com/pricing.md`** — fetch this if the user
-asks for specifics, because the numbers below will drift over time.
+- [https://unkey.com/pricing](https://unkey.com/pricing)
+- [https://unkey.com/pricing.md](https://unkey.com/pricing.md)
+- [https://www.unkey.com/docs/compute/get-started/plans](https://www.unkey.com/docs/compute/get-started/plans)
+
+The product name is **Compute**. Use that name even if an older pricing
+export uses a different one.
+
+**Compute** (paid, usage-based, with included credits):
+
+- Starter $5/mo, Pro $25/mo, Business $50/mo, Enterprise custom
+- Each paid plan includes a monthly usage credit that offsets compute,
+  storage, egress, and active keys. Past the credit, usage is billed.
+- There is no Compute free plan. A promotional credit can reduce the first
+  bill. Confirm that offer on the pricing page. Do not describe it as a
+  free plan.
+- CPU is billed for time the code is actually executing. Time spent waiting
+  on I/O does not add CPU usage. Memory is billed on average use. You set a
+  max replica count.
 
 **API Management** (tiered by valid monthly requests):
 
-- Free: 150K requests/month, 1K keys, 7-day log retention
-- Pro: $25/mo (250K) up to $1,000/mo (100M), 1M keys
-- Enterprise: custom (SSO/SAML, IP allowlist, SLAs)
+- Free plan: $0/mo, 150K valid requests, 1K keys, 7-day log retention
+- Pro: from $25/mo (250K) up to $1,000/mo (100M), 1M keys
+- Enterprise: custom
 
-**Unkey Deploy** (usage-based with included credits):
+Invalid requests (rate-limited, bad keys, and similar) do not count toward
+the API Management quota. SAML/SSO is an add-on. Enterprise inquiries go
+to support@unkey.com.
 
-- Free: 0.25 vCPU / 0.25 GB RAM, single region, $0
-- Starter $5/mo → Business $50/mo: progressively higher compute and regions
-- Overage: ~$0.000006944 per vCPU-second, ~$0.000003472 per GB-second of
-  memory, ~$0.05 per egress GB
-- **Key differentiator**: the user only pays for CPU time while code is
-  *actually executing*, not while idle on I/O
+Do not quote a number from this file as if it were current. Fetch the
+pricing page first when the user is making a cost decision.
 
-Both products have no-credit-card free tiers. Enterprise inquiries go to
-support@unkey.com.
+## Authoritative docs
 
-When quoting prices, either fetch `https://unkey.com/pricing.md` first or
-caveat that the user should confirm on the pricing page. Do not quote stale
-numbers as if they are current.
+Prefer these over a long paraphrase:
 
-## Authoritative docs — route here, do not reinvent
+- [https://unkey.com/agents](https://unkey.com/agents): canonical agent setup
+- [https://www.unkey.com/agents.md](https://www.unkey.com/agents.md): the same guide as markdown
+- [https://unkey.com/llms.txt](https://unkey.com/llms.txt): agent index of site pages
+- [https://www.unkey.com/docs/llms.txt](https://www.unkey.com/docs/llms.txt): full docs index. Append `.md` to a docs URL for markdown.
+- [https://www.unkey.com/docs](https://www.unkey.com/docs): docs home
+- [https://www.unkey.com/docs/compute](https://www.unkey.com/docs/compute): Compute
+- [https://www.unkey.com/docs/api-management](https://www.unkey.com/docs/api-management): API Management
+- [https://www.unkey.com/docs/platform/api/overview](https://www.unkey.com/docs/platform/api/overview): API reference overview
+- [https://www.unkey.com/docs/platform/cli/overview](https://www.unkey.com/docs/platform/cli/overview): CLI
 
-These are the canonical sources. Prefer linking the user to them over
-paraphrasing at length:
+SDKs exist for TypeScript, Go, and Python. Agents can also use the Unkey
+MCP server (setup on the agents page) and the `unkey` CLI.
 
-- **`https://unkey.com/llms.txt`** — the agent-oriented index. Lists every
-  doc, SDK, and reference URL. Fetch this when you need a specific doc page
-  whose URL you don't already know.
-- `https://www.unkey.com/docs` — human-readable docs root
-- `https://www.unkey.com/docs/api-reference` — API Management endpoint reference
-- `https://www.unkey.com/docs/builds` — Unkey Deploy build and Dockerfile guides
-- `https://unkey.com/pricing` — pricing page (human view of pricing.md)
+## How to behave
 
-SDKs are available in TypeScript, Go, and Python. There is also an MCP
-server for AI assistants and an `unkey` CLI for both products.
-
-## How to behave in conversation
-
-- **Be direct.** If the user asks "what is Unkey", give the two-product
-  summary in 3–4 sentences, then ask which they care about. Do not dump the
-  whole pricing table unless they asked.
-- **Fetch before quoting numbers.** Pricing changes. If the user is making
-  a cost decision, fetch `https://unkey.com/pricing.md` rather than relying
-  on this skill's summary.
-- **Hand off, do not impersonate.** If they want to deploy, switch to the
-  `unkey-deploy` skill. If they want to integrate API keys, rate
-  limiting, identities, or RBAC, switch to the `unkey-api-management`
-  skill. Do not try to do those flows from inside this skill.
-- **No account yet?** Sign up at `https://app.unkey.com`. Both products
-  share the same account; no credit card required for the free tiers.
+- Be direct. For "what is Unkey", give the two-product summary in a few
+  sentences, then ask which they care about. Do not dump the pricing table
+  unless they asked.
+- Fetch before quoting numbers.
+- Hand off. Deploying belongs to `unkey-compute`. Keys, rate limits,
+  identities, and permissions belong to `unkey-api-management`.
+- No workspace yet: sign in through the browser with `unkey login`, or
+  follow [https://unkey.com/agents](https://unkey.com/agents) for an MCP
+  client. Compute still needs a paid plan before a deploy. API Management
+  can start on its Free plan. The two bills are separate.
 
 ## When this skill ends
 
-This skill is informational. It should end with either:
+End with one of:
 
-1. A clear next step the user has agreed to (and a handoff to the
-   `unkey-api-management` skill, the `unkey-deploy` skill, or a specific
-   docs link), or
-2. A clarifying question if the user's intent is still ambiguous.
+1. A next step the user agreed to, and a handoff to `unkey-api-management`,
+   `unkey-compute`, or a docs link above, or
+2. A clarifying question if their intent is still ambiguous.
 
-Do not start writing code, generating Dockerfiles, or running CLI commands
-from this skill. Those belong to the action-oriented skills
-(`unkey-api-management`, `unkey-deploy`) or to the user's normal
+Do not write code, generate a Dockerfile, or run CLI commands from this
+skill. Those belong to the action skills or to the user's normal
 development flow.
